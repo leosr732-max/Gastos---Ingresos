@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gastos Mensuales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --primary: #22c55e;
+      --accent: #f59e0b;
+      --text: #fafafa;
+      --text-secondary: #a1a1a1;
+      --danger: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      padding: 0.6rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #000;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card-label {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .card-value.highlight {
+      color: var(--primary);
+    }
+
+    main {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 700px) {
+      main {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-section h2, .list-section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .gastos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .gasto-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gasto-info {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .gasto-nombre {
+      font-weight: 700;
+    }
+
+    .gasto-fecha {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-comida { background: #166534; color: #dcfce7; }
+    .badge-transporte { background: #1e40af; color: #dbeafe; }
+    .badge-ocio { background: #6b21a8; color: #f3e8ff; }
+    .badge-servicios { background: #c2410c; color: #ffedd5; }
+    .badge-compras { background: #9d174d; color: #ffe4e6; }
+    .badge-otros { background: #3f3f46; color: #e4e4e7; }
+
+    .gasto-cantidad {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .btn-delete {
+      padding: 0.4rem 0.6rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 2rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">💰</div>
+        <h1>Gastos Mensuales</h1>
+      </div>
+      <button class="btn btn-outline" onclick="exportarDatos()">📥 Exportar JSON</button>
+    </header>
+
+    <div class="dashboard">
+      <div class="card">
+        <div class="card-label">Total Este Mes</div>
+        <div class="card-value highlight" id="total-mes">S/0.00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Mayor Gasto</div>
+        <div class="card-value" id="categoria-mayor">-</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Promedio Diario</div>
+        <div class="card-value" id="promedio-diario">S/0.00</div>
+      </div>
+    </div>
+
+    <main>
+      <section class="form-section">
+        <h2>➕ Nuevo Gasto</h2>
+        <form id="gasto-form" onsubmit="añadirGasto(event)">
+          <div class="form-group">
+            <label for="nombre">Nombre del gasto</label>
+            <input type="text" id="nombre" placeholder="Ej: Cena, Transporte..." required>
+          </div>
+          <div class="form-group">
+            <label for="cantidad">Cantidad (S/)</label>
+            <input type="number" id="cantidad" step="0.01" min="0" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" required>
+              <option value="comida">🍔 Comida</option>
+              <option value="transporte">🚌 Transporte</option>
+              <option value="ocio">🎮 Ocio</option>
+              <option value="servicios">💡 Servicios</option>
+              <option value="compras">🛍️ Compras</option>
+              <option value="otros">📦 Otros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%">Añadir Gasto</button>
+        </form>
+      </section>
+
+      <section class="list-section">
+        <h2>📋 Historial</h2>
+        <div class="gastos-list" id="gastos-list">
+          <div class="empty-state">No hay gastos registrados</div>
+        </div>
+      </section>
+</main>
+
+    <footer>
+      <p>💰 Gastos Mensuales - Simple y efectivo</p>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gastos_mensuales';
+    let gastos = [];
+
+    const iconos = {
+      comida: '🍔',
+      transporte: '🚌',
+      ocio: '🎮',
+      servicios: '💡',
+      compras: '🛍️',
+      otros: '📦'
+    };
+
+    function init() {
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('fecha').value = hoy;
+      cargarDatos();
+    }
+
+    function cargarDatos() {
+      const guardados = localStorage.getItem(STORAGE_KEY);
+      if (guardados) {
+        gastos = JSON.parse(guardados);
+      }
+      renderizar();
+    }
+
+    function guardarDatos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(gastos));
+    }
+
+    function añadirGasto(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value.trim();
+      const cantidad = parseFloat(document.getElementById('cantidad').value);
+      const categoria = document.getElementById('categoria').value;
+      const fecha = document.getElementById('fecha').value;
+
+      if (!nombre || isNaN(cantidad)) return;
+
+      gastos.unshift({
+        id: Date.now().toString(),
+        nombre,
+        cantidad,
+        categoria,
+        fecha
+      });
+
+      guardarDatos();
+      renderizar();
+      e.target.reset();
+      document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+    }
+
+    function eliminarGasto(id) {
+      gastos = gastos.filter(g => g.id !== id);
+      guardarDatos();
+      renderizar();
+    }
+
+    function getGastosMesActual() {
+      const now = new Date();
+      const mesActual = now.getMonth();
+      const añoActual = now.getFullYear();
+      return gastos.filter(g => {
+        const fecha = new Date(g.fecha);
+        return fecha.getMonth() === mesActual && fecha.getFullYear() === añoActual;
+      });
+    }
+
+    function actualizarDashboard() {
+      const mesGastos = getGastosMesActual();
+      const total = mesGastos.reduce((sum, g) => sum + g.cantidad, 0);
+
+      const categorias = {};
+      mesGastos.forEach(g => {
+        categorias[g.categoria] = (categorias[g.categoria] || 0) + g.cantidad;
+      });
+
+      let mayorCat = '-';
+      let mayorMonto = 0;
+      for (const [cat, monto] of Object.entries(categorias)) {
+        if (monto > mayorMonto) {
+          mayorMonto = monto;
+          mayorCat = `${iconos[cat]} ${cat.charAt(0).toUpperCase() + cat.slice(1)}`;
+        }
+      }
+
+      const diaActual = new Date().getDate();
+      const promedio = diaActual > 0 ? total / diaActual : 0;
+
+      document.getElementById('total-mes').textContent = `S/${total.toFixed(2)}`;
+      document.getElementById('categoria-mayor').textContent = mayorCat;
+      document.getElementById('promedio-diario').textContent = `S/${promedio.toFixed(2)}`;
+    }
+
+    function renderizar() {
+      actualizarDashboard();
+
+      const listEl = document.getElementById('gastos-list');
+      if (gastos.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">No hay gastos registrados</div>';
+        return;
+      }
+
+      listEl.innerHTML = gastos.map(g => `
+        <div class="gasto-item">
+          <div class="gasto-info">
+            <div class="gasto-nombre">${g.nombre}</div>
+            <div class="gasto-fecha">${g.fecha}</div>
+          </div>
+          <span class="badge badge-${g.categoria}">${iconos[g.categoria]} ${g.categoria}</span>
+          <div class="gasto-cantidad">S/${g.cantidad.toFixed(2)}</div>
+          <button class="btn-delete" onclick="eliminarGasto('${g.id}')">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function exportarDatos() {
+      if (gastos.length === 0) {
+        alert('No hay datos para exportar');
+        return;
+      }
+      const data = JSON.stringify(gastos, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gastos_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
+</body>
+</html>
